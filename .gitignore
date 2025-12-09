@@ -1,0 +1,19 @@
+# Laravel
+plan-marketing-back-end/vendor/
+plan-marketing-back-end/.env
+plan-marketing-back-end/storage/*.key
+plan-marketing-back-end/storage/logs/
+plan-marketing-back-end/storage/framework/cache/
+plan-marketing-back-end/storage/framework/sessions/
+plan-marketing-back-end/storage/framework/views/
+
+# Vue.js
+plan-marketing-front-end/node_modules/
+plan-marketing-front-end/dist/
+plan-marketing-front-end/.env.local
+plan-marketing-front-end/.env.*.local
+
+# Docker
+*.log
+.DS_Store
+

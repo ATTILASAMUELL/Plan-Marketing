@@ -1,0 +1,109 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: plan-marketing-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: plan_marketing
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: root
+      MYSQL_USER: plan_marketing
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - plan-marketing-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: plan-marketing-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - plan-marketing-network
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./plan-marketing-back-end
+      dockerfile: Dockerfile
+    container_name: plan-marketing-backend
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./plan-marketing-back-end:/var/www/html
+      - ./plan-marketing-back-end/vendor:/var/www/html/vendor
+    networks:
+      - plan-marketing-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=plan_marketing
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=null
+      - CACHE_DRIVER=redis
+      - SESSION_DRIVER=redis
+
+  nginx:
+    image: nginx:alpine
+    container_name: plan-marketing-nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./plan-marketing-back-end/public:/var/www/html/public
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - plan-marketing-network
+    depends_on:
+      - backend
+
+  frontend:
+    build:
+      context: ./plan-marketing-front-end
+      dockerfile: Dockerfile
+    container_name: plan-marketing-frontend
+    restart: unless-stopped
+    volumes:
+      - ./plan-marketing-front-end:/app
+      - /app/node_modules
+    ports:
+      - "8080:8080"
+    networks:
+      - plan-marketing-network
+    depends_on:
+      - backend
+    environment:
+      - VUE_APP_API_URL=http://localhost:8000/api
+
+networks:
+  plan-marketing-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
+
