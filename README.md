@@ -114,4 +114,15 @@ Os volumes estão configurados para hot-reload, então as alterações nos arqui
   - Cache de consultas frequentes
   - Sessões em memória para melhor escalabilidade
   - Persistência de dados com AOF (Append Only File)
+ 
+Segue fotos do sistema:
+
+<img width="1010" height="804" alt="image" src="https://github.com/user-attachments/assets/e66c6a47-8624-48af-9d0d-4185a86117b4" />
+
+<img width="1014" height="628" alt="image" src="https://github.com/user-attachments/assets/2c270397-f8e4-4870-aa6d-81a35784dbe7" />
+
+<img width="1014" height="611" alt="image" src="https://github.com/user-attachments/assets/647a5661-da80-40ad-98ff-ef36a3d85dc2" />
+
+<img width="1011" height="813" alt="image" src="https://github.com/user-attachments/assets/7c449edd-e78f-4977-b719-6ec84a8a205a" />
+
 
